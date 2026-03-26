@@ -1,7 +1,7 @@
 :root {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Sora', 'Avenir Next', 'Segoe UI', sans-serif;
   line-height: 1.6;
-  color: #1e293b;
+  color: #10231b;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -13,7 +13,10 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: #f1f5f9;
+  background:
+    radial-gradient(circle at 80% 3%, rgba(13, 124, 102, 0.18), transparent 30%),
+    radial-gradient(circle at 8% 97%, rgba(217, 107, 45, 0.15), transparent 36%),
+    linear-gradient(150deg, #f9fbf6 0%, #edf3e7 50%, #f7faf4 100%);
 }
 
 h1, h2, h3, h4, p {
@@ -21,6 +24,6 @@ h1, h2, h3, h4, p {
 }
 
 ::selection {
-  background: rgba(59, 130, 246, 0.2);
-  color: #1e293b;
+  background: rgba(13, 124, 102, 0.24);
+  color: #10231b;
 }

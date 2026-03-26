@@ -175,323 +175,267 @@ function App() {
     }, 100)
   }
 
+  const normalizeRisk = (level) => {
+    const value = String(level || 'low').toLowerCase()
+    if (['low', 'medium', 'high', 'critical'].includes(value)) {
+      return value
+    }
+    return 'low'
+  }
+
+  const metricRisk = normalizeRisk(result?.risk_level)
+  const findings = Array.isArray(result?.findings) ? result.findings : []
+  const insights = Array.isArray(result?.insights) ? result.insights : []
+
   return (
-    <div className="container-lg py-4">
-      {/* ── Navbar ── */}
-      <nav className="navbar navbar-light bg-white glass-card px-3 py-2 mb-3">
-        <div className="d-flex align-items-center gap-2">
-          <i className="bi bi-shield-lock-fill text-primary fs-4"></i>
-          <span className="navbar-brand-text">AI Secure Data Intelligence</span>
-        </div>
-        <div className="d-flex gap-2">
-          <span className="badge rounded-pill bg-primary bg-opacity-10 text-primary fw-bold px-3 py-2" style={{fontSize: '0.75rem'}}>
-            <i className="bi bi-layers me-1"></i>Multi-Input
-          </span>
-          <span className="badge rounded-pill bg-primary bg-opacity-10 text-primary fw-bold px-3 py-2" style={{fontSize: '0.75rem'}}>
-            <i className="bi bi-speedometer2 me-1"></i>Risk Engine
-          </span>
-          <span className="badge rounded-pill bg-primary bg-opacity-10 text-primary fw-bold px-3 py-2" style={{fontSize: '0.75rem'}}>
-            <i className="bi bi-cpu me-1"></i>AI Insights
-          </span>
-        </div>
-      </nav>
+    <div className="app-shell">
+      <div className="ambient-orb orb-one"></div>
+      <div className="ambient-orb orb-two"></div>
 
-      {/* ── Hero ── */}
-      <div className="hero-banner">
-        <h1><i className="bi bi-shield-check me-2"></i>Security Log Analyzer</h1>
-        <p>Enterprise-grade log analysis with AI-powered risk scoring, anomaly detection, and actionable security insights.</p>
-      </div>
+      <header className="topbar panel">
+        <div className="brand-block">
+          <span className="brand-icon"><i className="bi bi-shield-lock-fill"></i></span>
+          <div>
+            <p className="brand-kicker">Threat Intelligence Console</p>
+            <h1>AI Secure Data Intelligence Platform</h1>
+          </div>
+        </div>
+        <div className="topbar-tags">
+          <span className="tag-pill"><i className="bi bi-database-check"></i> Multi-Input</span>
+          <span className="tag-pill"><i className="bi bi-activity"></i> Risk Scoring</span>
+          <span className="tag-pill"><i className="bi bi-stars"></i> AI Insights</span>
+        </div>
+      </header>
 
-      {/* ── Error Alert ── */}
       {error && (
-        <div className="alert alert-danger d-flex align-items-center gap-2 mb-3" role="alert">
+        <div className="error-banner" role="alert">
           <i className="bi bi-exclamation-triangle-fill"></i>
           <span>{error}</span>
-          <button type="button" className="btn-close ms-auto" onClick={() => setError('')}></button>
+          <button type="button" className="close-action" onClick={() => setError('')} aria-label="Dismiss error">
+            <i className="bi bi-x-lg"></i>
+          </button>
         </div>
       )}
 
-      {/* ── Main Layout ── */}
-      <div className="row g-3">
-        {/* ── Input Panel ── */}
-        <div className="col-lg-6">
-          <div className="glass-card p-4 h-100">
-            <form onSubmit={onSubmit}>
-              <div className="section-title">
-                <i className="bi bi-upload"></i> Input Configuration
-              </div>
-
-              {/* Input Type */}
-              <div className="mb-3">
-                <label htmlFor="input-type" className="form-label fw-semibold text-secondary" style={{fontSize: '0.85rem'}}>
-                  Input Type
-                </label>
-                <select
-                  id="input-type"
-                  className="form-select"
-                  value={inputType}
-                  onChange={(e) => setInputType(e.target.value)}
-                >
-                  <option value="log">📄 Log File</option>
-                  <option value="text">📝 Plain Text</option>
-                  <option value="sql">🗃️ SQL Query</option>
-                  <option value="chat">💬 Chat Message</option>
-                  <option value="file">📁 File Upload</option>
-                </select>
-              </div>
-
-              {/* Sample Buttons */}
-              <div className="mb-3">
-                <label className="form-label fw-semibold text-secondary" style={{fontSize: '0.85rem'}}>
-                  Quick Samples
-                </label>
-                <div className="d-flex gap-2 flex-wrap">
-                  <button type="button" className="btn-sample" onClick={() => setSample('highRisk')}>
-                    <i className="bi bi-exclamation-circle me-1"></i>High-Risk
-                  </button>
-                  <button type="button" className="btn-sample" onClick={() => setSample('bruteForce')}>
-                    <i className="bi bi-unlock me-1"></i>Brute-Force
-                  </button>
-                  <button type="button" className="btn-sample" onClick={() => setSample('lowRisk')}>
-                    <i className="bi bi-check-circle me-1"></i>Low-Risk
-                  </button>
-                </div>
-              </div>
-
-              {/* Dropzone */}
-              <div
-                className={`upload-dropzone mb-3 ${dragOver ? 'dragover' : ''}`}
-                onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}
-                onDragLeave={() => setDragOver(false)}
-                onDrop={onFileDrop}
-              >
-                <i className="bi bi-cloud-upload d-block mb-1"></i>
-                <p className="mb-0 fw-semibold" style={{fontSize: '0.9rem'}}>Drag & drop <strong>.log</strong> or <strong>.txt</strong> file here</p>
-                <small className="text-muted">or use the file picker below</small>
-              </div>
-
-              {/* File Info */}
-              {file && (
-                <div className="file-info d-flex align-items-center gap-2 mb-3">
-                  <i className="bi bi-paperclip"></i>
-                  <strong>{file.name}</strong>
-                  <span className="text-muted">({(file.size / 1024).toFixed(1)} KB)</span>
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline-danger ms-auto rounded-pill"
-                    onClick={() => setFile(null)}
-                    style={{fontSize: '0.75rem'}}
-                  >
-                    <i className="bi bi-x"></i> Remove
-                  </button>
-                </div>
-              )}
-
-              {/* File Input */}
-              <div className="mb-3">
-                <label htmlFor="file-upload" className="form-label fw-semibold text-secondary" style={{fontSize: '0.85rem'}}>
-                  Upload File
-                </label>
-                <input
-                  id="file-upload"
-                  type="file"
-                  className="form-control"
-                  accept=".log,.txt,text/plain"
-                  onChange={(e) => {
-                    setFile(e.target.files?.[0] || null)
-                    setError('')
-                  }}
-                />
-              </div>
-
-              {/* Textarea */}
-              <div className="mb-3">
-                <label htmlFor="content-input" className="form-label fw-semibold text-secondary" style={{fontSize: '0.85rem'}}>
-                  Or Paste Content
-                </label>
-                <textarea
-                  id="content-input"
-                  className="form-control"
-                  rows={7}
-                  value={content}
-                  onChange={(e) => setContent(e.target.value)}
-                  placeholder="Paste logs, SQL queries, chat messages, or any text to analyze..."
-                />
-              </div>
-
-              {/* Buttons */}
-              <div className="d-flex gap-2">
-                <button id="analyze-btn" className="btn btn-analyze flex-grow-1" disabled={loading} type="submit">
-                  {loading ? (
-                    <>
-                      <span className="spinner-custom me-2"></span>
-                      Analyzing...
-                    </>
-                  ) : (
-                    <>
-                      <i className="bi bi-search me-1"></i> Analyze
-                    </>
-                  )}
-                </button>
-                <button type="button" className="btn btn-outline-secondary" onClick={onReset}>
-                  <i className="bi bi-arrow-counterclockwise"></i> Clear
-                </button>
-              </div>
-            </form>
+      <main className="workspace-grid">
+        <section className="panel input-panel">
+          <div className="panel-header">
+            <h2><i className="bi bi-sliders2"></i>Input Studio</h2>
+            <p>Feed logs, text, SQL, or chat snippets for automated security inspection.</p>
           </div>
-        </div>
 
-        {/* ── Results Panel ── */}
-        <div className="col-lg-6" ref={resultRef}>
-          <div className="glass-card p-4 h-100">
-            <div className="section-title">
-              <i className="bi bi-graph-up-arrow"></i> Analysis Results
+          <form className="input-form" onSubmit={onSubmit}>
+            <div className="field-block">
+              <label htmlFor="input-type">Input type</label>
+              <select
+                id="input-type"
+                className="control"
+                value={inputType}
+                onChange={(e) => setInputType(e.target.value)}
+              >
+                <option value="log">Log File</option>
+                <option value="text">Plain Text</option>
+                <option value="sql">SQL Query</option>
+                <option value="chat">Chat Message</option>
+                <option value="file">File Upload</option>
+              </select>
             </div>
 
-            {/* Empty State */}
-            {!result && !loading && (
-              <div className="empty-state">
-                <i className="bi bi-search-heart"></i>
-                <p>Run an analysis to see security findings,<br/>risk scores, and AI-powered insights.</p>
+            <div className="field-block">
+              <label>Quick load samples</label>
+              <div className="chip-row">
+                <button type="button" className="chip-btn" onClick={() => setSample('highRisk')}>
+                  <i className="bi bi-fire"></i> High-Risk
+                </button>
+                <button type="button" className="chip-btn" onClick={() => setSample('bruteForce')}>
+                  <i className="bi bi-shield-exclamation"></i> Brute-Force
+                </button>
+                <button type="button" className="chip-btn" onClick={() => setSample('lowRisk')}>
+                  <i className="bi bi-shield-check"></i> Low-Risk
+                </button>
+              </div>
+            </div>
+
+            <div
+              className={`dropzone ${dragOver ? 'dragover' : ''}`}
+              onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={onFileDrop}
+            >
+              <i className="bi bi-cloud-arrow-up-fill"></i>
+              <p>Drag and drop .log or .txt file</p>
+              <small>or choose a file manually below</small>
+            </div>
+
+            {file && (
+              <div className="file-pill">
+                <div>
+                  <strong>{file.name}</strong>
+                  <span>{(file.size / 1024).toFixed(1)} KB</span>
+                </div>
+                <button type="button" className="tiny-ghost" onClick={() => setFile(null)}>
+                  Remove
+                </button>
               </div>
             )}
 
-            {/* Loading State */}
-            {loading && !result && (
-              <div className="empty-state">
-                <div className="spinner-border text-primary mb-3" role="status">
-                  <span className="visually-hidden">Loading...</span>
-                </div>
-                <p className="text-muted">Scanning content for security threats...</p>
-              </div>
-            )}
+            <div className="field-block">
+              <label htmlFor="file-upload">Upload file</label>
+              <input
+                id="file-upload"
+                type="file"
+                className="control"
+                accept=".log,.txt,text/plain"
+                onChange={(e) => {
+                  setFile(e.target.files?.[0] || null)
+                  setError('')
+                }}
+              />
+            </div>
 
-            {/* Results */}
-            {result && (
-              <div>
-                {/* Metrics Grid */}
-                <div className="row g-2 mb-4">
-                  <div className="col-6 col-md-3">
-                    <div className="metric-box">
-                      <div className="metric-label">Risk Level</div>
-                      <div className={`metric-value ${riskClass(result.risk_level)}`}>
-                        {result.risk_level === 'critical' && <i className="bi bi-exclamation-octagon-fill me-1"></i>}
-                        {result.risk_level === 'high' && <i className="bi bi-exclamation-triangle-fill me-1"></i>}
-                        {result.risk_level === 'medium' && <i className="bi bi-exclamation-circle-fill me-1"></i>}
-                        {result.risk_level === 'low' && <i className="bi bi-check-circle-fill me-1"></i>}
-                        {result.risk_level.toUpperCase()}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-6 col-md-3">
-                    <div className="metric-box">
-                      <div className="metric-label">Risk Score</div>
-                      <div className="metric-value text-dark">{result.risk_score}/20</div>
-                    </div>
-                  </div>
-                  <div className="col-6 col-md-3">
-                    <div className="metric-box">
-                      <div className="metric-label">Action</div>
-                      <div className="metric-value text-dark" style={{fontSize: '1rem'}}>
-                        {result.action === 'blocked' && <i className="bi bi-slash-circle text-danger me-1"></i>}
-                        {result.action === 'masked' && <i className="bi bi-shield-check text-warning me-1"></i>}
-                        {result.action === 'allow' && <i className="bi bi-check2-circle text-success me-1"></i>}
-                        {result.action}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-6 col-md-3">
-                    <div className="metric-box">
-                      <div className="metric-label">Source</div>
-                      <div>
-                        <span className={`badge rounded-pill fw-bold px-2 py-1 ${
-                          isLlmSource(result.insights_source) ? 'source-badge-llm' : 'source-badge-rules'
-                        }`} style={{fontSize: '0.75rem'}}>
-                          {isLlmSource(result.insights_source) ? (
-                            <><i className="bi bi-cpu me-1"></i>AI Model</>
-                          ) : (
-                            <><i className="bi bi-list-check me-1"></i>Rules</>
-                          )}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+            <div className="field-block">
+              <label htmlFor="content-input">Or paste content</label>
+              <textarea
+                id="content-input"
+                className="control control-area"
+                rows={8}
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                placeholder="Paste logs, SQL, chat transcripts, or raw text..."
+              />
+            </div>
 
-                {/* Summary */}
-                <h6 className="fw-bold text-secondary mb-2">
-                  <i className="bi bi-card-text me-1 text-primary"></i>Summary
-                </h6>
-                <div className="summary-box mb-4">{result.summary}</div>
-
-                {/* Findings */}
-                <h6 className="fw-bold text-secondary mb-2">
-                  <i className="bi bi-bug me-1 text-primary"></i>Findings ({result.findings.length})
-                </h6>
-                {(result.findings || []).length === 0 ? (
-                  <p className="text-muted small mb-4">No security findings detected.</p>
+            <div className="actions-row">
+              <button id="analyze-btn" className="primary-btn" disabled={loading} type="submit">
+                {loading ? (
+                  <>
+                    <span className="spinner-custom"></span>
+                    Analyzing
+                  </>
                 ) : (
-                  <div className="d-flex flex-column gap-2 mb-4">
-                    {(result.findings || []).map((finding, idx) => (
-                      <div
-                        key={`${finding.type}-${finding.line}-${idx}`}
-                        className="finding-item"
-                        style={{ animationDelay: `${idx * 0.05}s` }}
-                      >
-                        <span className="finding-line-num">L{finding.line}</span>
-                        <div className="flex-grow-1">
-                          <div className="finding-type-name">{finding.type.replace(/_/g, ' ')}</div>
-                          {finding.value && (
-                            <div className="finding-value-preview" title={finding.value}>{finding.value}</div>
-                          )}
-                        </div>
-                        <span className={`badge rounded-pill fw-bold px-2 py-1 ${badgeClass(finding.risk)}`}
-                          style={{fontSize: '0.72rem', textTransform: 'uppercase'}}>
-                          {finding.risk}
-                        </span>
-                      </div>
+                  <>
+                    <i className="bi bi-radar"></i>
+                    Run Analysis
+                  </>
+                )}
+              </button>
+              <button type="button" className="ghost-btn" onClick={onReset}>Clear</button>
+            </div>
+          </form>
+        </section>
+
+        <section className="panel result-panel" ref={resultRef}>
+          <div className="panel-header">
+            <h2><i className="bi bi-graph-up-arrow"></i>Result Deck</h2>
+            <p>Live risk scoring, sensitive data findings, and mitigation guidance.</p>
+          </div>
+
+          {!result && !loading && (
+            <div className="empty-state">
+              <i className="bi bi-binoculars-fill"></i>
+              <h3>Waiting for data</h3>
+              <p>Run an analysis to unlock detection metrics, findings, and AI recommendations.</p>
+            </div>
+          )}
+
+          {loading && !result && (
+            <div className="empty-state">
+              <span className="spinner-ring"></span>
+              <h3>Scanning content</h3>
+              <p>The engine is correlating rules, patterns, and model signals.</p>
+            </div>
+          )}
+
+          {result && (
+            <div className="result-stack">
+              <div className="metrics-grid">
+                <article className="metric-tile">
+                  <span>Risk level</span>
+                  <strong className={riskClass(metricRisk)}>{metricRisk.toUpperCase()}</strong>
+                </article>
+                <article className="metric-tile">
+                  <span>Risk score</span>
+                  <strong>{result.risk_score}/20</strong>
+                </article>
+                <article className="metric-tile">
+                  <span>Action</span>
+                  <strong>{String(result.action || 'allow')}</strong>
+                </article>
+                <article className="metric-tile">
+                  <span>Insight source</span>
+                  <strong>{isLlmSource(result.insights_source) ? 'AI Model' : 'Rule Engine'}</strong>
+                </article>
+              </div>
+
+              <section className="sub-panel">
+                <h3><i className="bi bi-journal-text"></i>Executive Summary</h3>
+                <p>{result.summary}</p>
+              </section>
+
+              <section className="sub-panel">
+                <h3><i className="bi bi-shield-fill-exclamation"></i>Findings ({findings.length})</h3>
+                {findings.length === 0 ? (
+                  <p className="muted-copy">No sensitive findings detected in this run.</p>
+                ) : (
+                  <div className="finding-list">
+                    {findings.map((finding, idx) => {
+                      const findingRisk = normalizeRisk(finding.risk)
+                      return (
+                        <article key={`${finding.type}-${finding.line}-${idx}`} className="finding-item" style={{ animationDelay: `${idx * 0.05}s` }}>
+                          <span className="line-chip">L{finding.line}</span>
+                          <div>
+                            <h4>{String(finding.type || 'unknown').replace(/_/g, ' ')}</h4>
+                            {finding.value && <p title={finding.value}>{finding.value}</p>}
+                          </div>
+                          <span className={`risk-chip ${badgeClass(findingRisk)}`}>{findingRisk}</span>
+                        </article>
+                      )
+                    })}
+                  </div>
+                )}
+              </section>
+
+              <section className="sub-panel">
+                <h3><i className="bi bi-lightning-charge-fill"></i>AI Insights</h3>
+                {insights.length === 0 ? (
+                  <p className="muted-copy">No insights available for this response.</p>
+                ) : (
+                  <div className="insight-list">
+                    {insights.map((line, idx) => (
+                      <article key={`insight-${idx}`} className="insight-item" style={{ animationDelay: `${idx * 0.08}s` }}>
+                        <i className="bi bi-compass-fill"></i>
+                        <span>{line}</span>
+                      </article>
                     ))}
                   </div>
                 )}
+              </section>
+            </div>
+          )}
+        </section>
+      </main>
 
-                {/* Insights */}
-                <h6 className="fw-bold text-secondary mb-2">
-                  <i className="bi bi-lightbulb me-1 text-primary"></i>Insights
-                </h6>
-                <div className="d-flex flex-column gap-2">
-                  {(result.insights || []).map((line, idx) => (
-                    <div
-                      key={`insight-${idx}`}
-                      className="insight-item"
-                      style={{ animationDelay: `${idx * 0.08}s` }}
-                    >
-                      <i className="bi bi-lightbulb-fill"></i>
-                      <span>{line}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+      <section className="panel history-panel">
+        <div className="history-head">
+          <div>
+            <h2><i className="bi bi-clock-history"></i>Analysis Timeline</h2>
+            <p>Open previous scans to compare risk posture over time.</p>
           </div>
-        </div>
-      </div>
-
-      <div className="glass-card p-4 mt-3">
-        <div className="section-title d-flex justify-content-between align-items-center">
-          <span><i className="bi bi-clock-history"></i> Analysis History</span>
           <button
             type="button"
-            className="btn btn-sm btn-outline-primary"
+            className="ghost-btn"
             onClick={() => fetchHistory(historyPage)}
             disabled={historyLoading}
           >
-            <i className="bi bi-arrow-repeat me-1"></i>Refresh
+            <i className="bi bi-arrow-repeat"></i>
+            Refresh
           </button>
         </div>
 
         {historyError && (
-          <div className="alert alert-warning py-2 mb-3" role="alert">
-            {historyError}
+          <div className="warn-banner" role="alert">
+            <i className="bi bi-exclamation-circle-fill"></i>
+            <span>{historyError}</span>
           </div>
         )}
 
@@ -500,35 +444,36 @@ function App() {
         ) : history.length === 0 ? (
           <div className="history-empty">No analysis history found yet.</div>
         ) : (
-          <div className="history-list">
-            {history.map((record) => (
-              <button
-                type="button"
-                key={record.id}
-                className="history-item"
-                onClick={() => onSelectHistoryRecord(record)}
-              >
-                <div className="history-item-top">
-                  <span className={`badge rounded-pill px-2 py-1 ${badgeClass(record.risk_level)}`}>
-                    {record.risk_level}
-                  </span>
-                  <span className="history-time">{formatTimestamp(record.created_at)}</span>
-                </div>
-                <div className="history-summary">{record.summary}</div>
-                <div className="history-meta">
-                  <span>Score: {record.risk_score}/20</span>
-                  <span>Findings: {(record.findings || []).length}</span>
-                  <span>Type: {record.input_type}</span>
-                </div>
-              </button>
-            ))}
+          <div className="history-grid">
+            {history.map((record) => {
+              const historyRisk = normalizeRisk(record.risk_level)
+              return (
+                <button
+                  type="button"
+                  key={record.id}
+                  className="history-card"
+                  onClick={() => onSelectHistoryRecord(record)}
+                >
+                  <div className="history-card-top">
+                    <span className={`risk-chip ${badgeClass(historyRisk)}`}>{historyRisk}</span>
+                    <span>{formatTimestamp(record.created_at)}</span>
+                  </div>
+                  <p className="history-summary">{record.summary}</p>
+                  <div className="history-meta">
+                    <span>Score {record.risk_score}/20</span>
+                    <span>Findings {(record.findings || []).length}</span>
+                    <span>{record.input_type}</span>
+                  </div>
+                </button>
+              )
+            })}
           </div>
         )}
 
         <div className="history-pagination">
           <button
             type="button"
-            className="btn btn-sm btn-outline-secondary"
+            className="ghost-btn"
             disabled={historyLoading || historyPage <= 1}
             onClick={() => fetchHistory(historyPage - 1)}
           >
@@ -537,19 +482,18 @@ function App() {
           <span>Page {historyPage}</span>
           <button
             type="button"
-            className="btn btn-sm btn-outline-secondary"
+            className="ghost-btn"
             disabled={historyLoading || !historyHasNextPage}
             onClick={() => fetchHistory(historyPage + 1)}
           >
             Next
           </button>
         </div>
-      </div>
+      </section>
 
-      {/* ── Footer ── */}
       <footer className="app-footer">
-        <i className="bi bi-shield-lock me-1"></i>
-        AI Secure Data Intelligence Platform &middot; Enterprise Security Analytics
+        <i className="bi bi-shield-lock"></i>
+        Enterprise Security Analytics by AI Secure Data Intelligence Platform
       </footer>
     </div>
   )
